@@ -76,6 +76,11 @@ BENCHMARK_REGISTRY: Dict[str, BenchmarkSpec] = {
     "where2place": BenchmarkSpec("spatial_agent.evals.where2place", "Where2Place", "Where2Place"),
     # ReVSI, 32-frame configuration (video; numeric MRA + MCQ)
     "revsi": BenchmarkSpec("spatial_agent.evals.revsi", "ReVSI", "ReVSI"),
+    # embodied-AI VQA
+    "embspatial": BenchmarkSpec("spatial_agent.evals.embspatial", "EmbSpatialBench", "EmbSpatial-Bench"),
+    "ego3dbench": BenchmarkSpec("spatial_agent.evals.ego3dbench", "Ego3DBench", "Ego3D-Bench"),
+    "mvrobobench": BenchmarkSpec("spatial_agent.evals.mvrobobench", "MVRoboBench", "MV-RoboBench"),
+    "sawbench": BenchmarkSpec("spatial_agent.evals.sawbench", "SAWBench", "SAW-Bench"),
     # --- Sentinel ---
     "none": BenchmarkSpec(None, None),
 }
