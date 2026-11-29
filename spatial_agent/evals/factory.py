@@ -81,6 +81,10 @@ BENCHMARK_REGISTRY: Dict[str, BenchmarkSpec] = {
     "ego3dbench": BenchmarkSpec("spatial_agent.evals.ego3dbench", "Ego3DBench", "Ego3D-Bench"),
     "mvrobobench": BenchmarkSpec("spatial_agent.evals.mvrobobench", "MVRoboBench", "MV-RoboBench"),
     "sawbench": BenchmarkSpec("spatial_agent.evals.sawbench", "SAWBench", "SAW-Bench"),
+    "egoprox": BenchmarkSpec("spatial_agent.evals.egoprox", "EgoProxBench", "EgoProx"),
+    "ostbench": BenchmarkSpec("spatial_agent.evals.ostbench", "OSTBench", "OST-Bench"),
+    "bear": BenchmarkSpec("spatial_agent.evals.bear", "BEARBench", "BEAR"),
+    "pointbench": BenchmarkSpec("spatial_agent.evals.pointbench", "PointBench", "Point-Bench"),
     # --- Sentinel ---
     "none": BenchmarkSpec(None, None),
 }
