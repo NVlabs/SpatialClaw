@@ -7,7 +7,7 @@
 
 <sup>1</sup>NVIDIA &nbsp;·&nbsp; <sup>2</sup>University of Michigan, Ann Arbor &nbsp;·&nbsp; <sup>3</sup>Purdue University &nbsp;·&nbsp; <sup>4</sup>KAIST
 
-[Project page](https://agentic-geometric-perception.github.io) &nbsp;·&nbsp; [Paper](https://agentic-geometric-perception.github.io/paper.pdf) &nbsp;·&nbsp; [Citation](#citation)
+[Project page](https://agentic-geometric-perception.github.io) &nbsp;·&nbsp; [Paper](https://arxiv.org/abs/2612.06322) &nbsp;·&nbsp; [Citation](#citation)
 
 </div>
 
@@ -282,8 +282,9 @@ Do your best to get the most accurate rotation you can.
 
 ```bibtex
 @article{cho2026agentic,
-  title  = {Agentic Geometric Perception},
-  author = {Cho, Seokju and Song, Chan Hee and Badki, Abhishek and Su, Hang and Wen, Bowen and Hachiuma, Ryo and Lee, Byung-Kwan and Chen, Siyi and Blukis, Valts and Yang, Chiao-An and Liu, Sifei and Birchfield, Stan and Kautz, Jan and Kim, Seungryong and Wang, Yu-Chiang Frank and Chen, Min-Hung},
-  year   = {2026}
+  title   = {Agentic Geometric Perception},
+  author  = {Cho, Seokju and Song, Chan Hee and Badki, Abhishek and Su, Hang and Wen, Bowen and Hachiuma, Ryo and Lee, Byung-Kwan and Chen, Siyi and Blukis, Valts and Yang, Chiao-An and Liu, Sifei and Birchfield, Stan and Kautz, Jan and Kim, Seungryong and Wang, Yu-Chiang Frank and Chen, Min-Hung},
+  journal = {arXiv preprint arXiv:2612.06322},
+  year    = {2026}
 }
 ```
