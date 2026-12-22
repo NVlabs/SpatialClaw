@@ -19,7 +19,7 @@ DATASET_CONFIG="spatial_agent/config/dataset/${BENCHMARK}.json"
 # SLURM Configuration
 #=============================================================================
 JOB_NAME="spatial-agent"
-ACCOUNT="nvr_taiwan_rvos"
+ACCOUNT="YOUR_SLURM_ACCOUNT"
 # PARTITION="grizzly,polar,polar3,polar4"
 PARTITION="interactive"
 GPUS=8

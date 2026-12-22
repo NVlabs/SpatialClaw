@@ -32,6 +32,8 @@ export LIBRARY_PATH="$CUDA_HOME/targets/x86_64-linux/lib:$CUDA_HOME/lib"
 
 **sbatch: `invalid partition specified`** — the shipped configs reference one specific cluster's partitions. Edit them as described in [SLURM Account, Partition, and Memory](running.md#slurm-account-partition-and-memory).
 
+**sbatch: `Invalid account or account/partition combination specified`** — the shipped configs carry the placeholder account `YOUR_SLURM_ACCOUNT`. Replace it as described in [SLURM Account, Partition, and Memory](running.md#slurm-account-partition-and-memory). The launch managers write this error to their chain log under `spatial_agent/logs/` (`slurm_vllm/`, `slurm_gpu_server/`, `slurm_agent/`, `slurm_cot/`), not to the terminal, and stop after three failed submissions.
+
 **`No such file or directory: 'ffmpeg'`** — install ffmpeg in the conda env: `conda install -y ffmpeg`.
 
 **`No module named 'iopath'` (or other SAM3 deps)** — SAM3 wasn't pip-installed: `pip install -e "tools/third_party/sam3[dev]"`.

@@ -11,7 +11,7 @@ PORT="${1:-8501}"  # Optional: server port (default: 8501)
 # SLURM Configuration
 #=============================================================================
 JOB_NAME="viz-server"
-ACCOUNT="llmservice_fm_vision"
+ACCOUNT="YOUR_SLURM_ACCOUNT"
 PARTITION="cpu_long"
 TIME_LIMIT="23:59:00"
 

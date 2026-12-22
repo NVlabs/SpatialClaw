@@ -1,8 +1,6 @@
 {
   "accounts": [
-    "llmservice_fm_vision",
-    "nvr_taiwan_rvos",
-    "nvr_lpr_nvgptvision"
+    "YOUR_SLURM_ACCOUNT"
   ],
   "default_slurm": {
     "gpus": 8,

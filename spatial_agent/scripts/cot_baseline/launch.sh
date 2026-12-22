@@ -24,7 +24,7 @@ MODEL_CONFIG="spatial_agent/config/model/${MODEL_NAME}.json"
 # SLURM Configuration
 #=============================================================================
 JOB_NAME="cot-baseline"
-ACCOUNT="nvr_lpr_nvgptvision"
+ACCOUNT="YOUR_SLURM_ACCOUNT"
 PARTITION="cpu_short,cpu"
 TIME_LIMIT="4:00:00"
 

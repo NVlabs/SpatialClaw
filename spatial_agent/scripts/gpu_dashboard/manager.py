@@ -39,7 +39,7 @@ class SlurmGpuDashboardManager:
         self,
         port: int = 8502,
         job_name: str = "gpu-dashboard",
-        account: str = "llmservice_fm_vision",
+        account: str = "YOUR_SLURM_ACCOUNT",
         partition: str = "cpu_long",
         time_limit: str = "23:59:00",
         output_dir: str = None,
@@ -363,7 +363,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description="SLURM chain manager for the GPU dashboard")
     p.add_argument("--port", type=int, default=8502)
     p.add_argument("--job-name", type=str, default="gpu-dashboard")
-    p.add_argument("--account", type=str, default="llmservice_fm_vision")
+    p.add_argument("--account", type=str, default="YOUR_SLURM_ACCOUNT")
     p.add_argument("--partition", type=str, default="cpu_long")
     p.add_argument("--time", type=str, default="23:59:00")
     p.add_argument("--output-dir", type=str, default=None)

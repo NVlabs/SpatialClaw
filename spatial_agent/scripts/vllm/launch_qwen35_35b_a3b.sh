@@ -15,7 +15,7 @@ TP_SIZE=8
 # SLURM Configuration
 #=============================================================================
 JOB_NAME="vllm-qwen35-35b-a3b"
-ACCOUNT="nvr_lpr_nvgptvision"
+ACCOUNT="YOUR_SLURM_ACCOUNT"
 PARTITION="grizzly,polar,polar3,polar4"
 GPUS=8
 TIME_LIMIT="4:00:00"

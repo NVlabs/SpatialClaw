@@ -6,7 +6,7 @@
 PORT="${1:-8502}"
 
 JOB_NAME="gpu-dashboard"
-ACCOUNT="llmservice_fm_vision"
+ACCOUNT="YOUR_SLURM_ACCOUNT"
 PARTITION="cpu_short"
 TIME_LIMIT="3:59:00"
 SAMPLE_INTERVAL="5"

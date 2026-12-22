@@ -28,7 +28,7 @@ class SlurmAgentManager:
         self,
         benchmark: str,
         job_name: str = "spatial-agent",
-        account: str = "nvr_taiwan_rvos",
+        account: str = "YOUR_SLURM_ACCOUNT",
         partition: str = "batch_singlenode,batch_block1,batch_block3,batch_block4",
         gpus: int = 8,
         time_limit: str = "4:00:00",
@@ -505,7 +505,7 @@ def main():
     parser.add_argument(
         "--account",
         type=str,
-        default="nvr_taiwan_rvos",
+        default="YOUR_SLURM_ACCOUNT",
         help="SLURM account"
     )
     parser.add_argument(

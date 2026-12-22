@@ -12,13 +12,15 @@ All commands run from the project root (`SpatialClaw/`) with `conda activate spa
 
 > Skip this section if you're running on a single machine without SLURM.
 
-The shipped configs reference one specific cluster's partitions and accounts. Before submitting jobs, **edit these three files** to match your cluster:
+The shipped configs carry a placeholder account (`YOUR_SLURM_ACCOUNT`) and one specific cluster's partitions. Before submitting jobs, **edit these three files** to match your cluster:
 
 | File | Fields to update |
 |------|------------------|
 | `spatial_agent/launch_managers/vllm_manager/models.json` | top-level `accounts`, and `partition` field of each model entry |
-| `spatial_agent/launch_managers/agent_manager/config.json` | `accounts`, `default_slurm.partition` (agents themselves are CPU-only) |
+| `spatial_agent/launch_managers/agent_manager/config.json` | `accounts`, `default_slurm.partition`, `cot_slurm.partition` (agents themselves are CPU-only) |
 | `spatial_agent/launch_managers/gpu_server_manager/config.json` | `accounts`, `default_slurm.partition` |
+
+The helper scripts under `spatial_agent/scripts/` carry their own SLURM settings and the same placeholder: before using one, set `ACCOUNT=` and `PARTITION=` near the top of its `launch*.sh` (the script passes them to the `manager.py` beside it as `--account` and `--partition`).
 
 Check what your cluster offers:
 
