@@ -9,13 +9,12 @@ LANCZOS to a ≤ 768-px long edge. A predicted coordinate pair is read as:
     otherwise (integers / > 1)          -> per-arm integer convention from SPATIAL_AGENT_POINT_COORD_FORMAT:
         relative_1000   0-1000 grid of the shown image   (no-tool arm; the model answers this way even when told 0-1)
         absolute_shown  pixels of the shown image        (agent arm; tool outputs live in that frame)
-        absolute_original  pixels of the original image  (official assumption for Qwen in RoboRefer's scorer; reference)
+        absolute_original  pixels of the original image  (the default when the variable is unset; for reference)
 
 Every point is then mapped to the ORIGINAL image frame (inverse of the crop + resize) before the mask lookup, so the
-benchmark's own mask and rule apply unchanged. Points outside the original image count as misses (RefSpatial /
-Where2Place rule); RoboSpatial-Home's official scorer clamps instead (see its loader).
+benchmark's own mask and rule apply unchanged. Points outside the original image count as misses (the Where2Place rule).
 
-Parsers (union of the official ones, most specific first): ``[(x, y), ...]`` tuples (RoboPoint / RoboRefer regex),
+Parsers (union of the official ones, most specific first): ``[(x, y), ...]`` tuples (RoboPoint regex),
 JSON ``{"x":..,"y":..}`` / ``point_2d`` / ``point`` lists (Qwen / Gemini style, incl. fenced blocks), Molmo
 ``<point x="..%" y="..%">`` XML (0-100 %), and ``\\boxed{...}`` wrappers (the content is parsed recursively).
 """
@@ -111,7 +110,7 @@ def points_to_original(points: List[Point], fmt: str, width: int, height: int, g
 
 
 def in_mask_fraction(points: List[Point], mask, threshold: int = 127) -> float:
-    """RoboPoint / RoboRefer rule: fraction of points on a mask pixel; out-of-image points count 0; no points -> 0."""
+    """RoboPoint rule: fraction of points on a mask pixel; out-of-image points count 0; no points -> 0."""
     if not points:
         return 0.0
     h, w = mask.shape[:2]
@@ -121,36 +120,3 @@ def in_mask_fraction(points: List[Point], mask, threshold: int = 127) -> float:
         if 0 <= xi < w and 0 <= yi < h and mask[yi, xi] > threshold:
             hits += 1
     return hits / len(points)
-
-
-def any_in_mask_clamped(points: List[Point], mask, width: int, height: int, limit: int = 2) -> bool:
-    """RoboSpatial-Home rule: first ``limit`` points, nearest-pixel rounding with clamping to the image, any hit (> 0)."""
-    h, w = mask.shape[:2]
-    for x, y in points[:limit]:
-        px = min(max(int(round(x)), 0), w - 1)
-        py = min(max(int(round(y)), 0), h - 1)
-        if int(mask[py, px]) > 0:
-            return True
-    return False
-
-
-def extract_yes_no(text: str) -> Optional[str]:
-    """'yes' / 'no' from a direct answer, a \\boxed{} wrapper or the last explicit answer; None if neither."""
-    if not text:
-        return None
-    s = str(text).strip()
-    boxed = re.findall(r"\\boxed\{(.*?)\}", s, re.DOTALL)
-    if boxed:
-        s = boxed[-1].strip()
-    s = re.sub(r"[\*_`\"']+", " ", s).strip().lower()
-    if s.startswith("yes"):
-        return "yes"
-    if s.startswith("no"):
-        return "no"
-    ms = re.findall(r"(?:answer|final answer)\s*(?:is|:)?\s*\(?\s*(yes|no)\b", s)
-    if ms:
-        return ms[-1]
-    tail = re.findall(r"\b(yes|no)\b[\.\!]?\s*$", s)
-    if tail:
-        return tail[-1]
-    return None

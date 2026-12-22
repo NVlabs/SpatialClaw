@@ -15,7 +15,7 @@ Data structure (data dir data/PixMo-Count):
     data/PixMo-Count/images/<split>_<id>.<jpg|png>                    dumped once on first load
                                                                       (original bytes, no re-encoding)
 
-Re-host columns used (verified on all 1,069 rows, 2026-10-07):
+Re-host columns used (verified on all 1,069 rows):
     id        str     sha256 hex == official ``image_sha256`` (join key; 1,069/1,069 match,
                       count and label agree on every row; unique across both splits)
     image     struct  {bytes, path=None}; JPEG (1,057) or PNG (12); the bytes do NOT hash to
@@ -79,7 +79,7 @@ COUNT_ORDER = [str(c) for c in range(MIN_COUNT, MAX_COUNT + 1)]
 RA_TOLERANCE = 0.10                                   # RA@10%
 IMAGE_TOKEN = "<image>"                               # lmms-eval placeholder in the re-host question
 
-# Re-host templates (exact on all 1,069 rows, verified 2026-10-07).
+# Re-host templates (exact on all 1,069 rows).
 _QUESTION_RE = re.compile(r"^How many (?P<label>.+?) are in this image\?\s*(?:<image>\s*)*$", re.DOTALL)
 _ANSWER_RE = re.compile(r"^There are (?P<count>\d+) (?P<label>.+?) in this image\.?\s*$", re.DOTALL)
 

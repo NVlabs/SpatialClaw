@@ -41,8 +41,130 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from spatial_agent.evals.base import BaseBenchmark, BaseBenchmarkSample
-from spatial_agent.evals.cvbench2024 import _extract_letter
 from spatial_agent.evals.scoring import get_prediction, mean_or_zero, write_json, write_results_summary
+
+
+# ── option-letter extraction for the multiple-choice items ───────────────────────────────────────────────────────────
+
+_LETTERS = "ABCDEF"
+_LETTER_CLASS = "[A-F]"
+_LETTER_CLASS_I = "[A-Fa-f]"
+
+# Full-width / typographic punctuation and invisible characters -> ASCII, so
+# "（C）", "Answer：C", "C – table" or "B\u200b" parse like their ASCII forms.
+_PUNCT_NORMALISE = str.maketrans({
+    "（": "(", "）": ")", "：": ":", "．": ".", "，": ",", "－": "-",
+    "–": "-", "—": "-", "“": '"', "”": '"', "‘": "'", "’": "'",
+    "\u200b": "", "\u200c": "", "\u200d": "", "\ufeff": "", "\u00a0": " ",
+})
+
+# Marker words that explicitly announce the answer (STRONG) vs. a mere mention
+# of an option/choice (WEAK). Priority: strong marker > leading delimited
+# letter ("C. table") > weak marker, so that "Answer: C. Explanation: option B
+# is farther." and "C. The bookcase (option B) is farther." both yield C.
+_STRONG_MARKERS = (
+    r"final\s+answer|correct\s+answer|best\s+answer|the\s+answer|answer\s+is|"
+    r"best\s+option|correct\s+option|best\s+choice|correct\s+choice|answer"
+)
+_WEAK_MARKERS = r"option|choice"
+
+
+def _marker_pattern(words: str) -> "re.Pattern[str]":
+    """<marker>[ is| would be| should be][: | - | =] followed by a letter.
+
+    Accepted letter forms after a marker:
+      (x)      parenthesised, any case
+      X        upper-case, not glued to a word or number
+      x<end>   lower-case only as the final token (so "answer is a chair"
+               never yields A while "answer is a" / "answer: b." do)
+    """
+    return re.compile(
+        r"(?i:" + words + r")\b\s*(?i:is|would\s+be|should\s+be)?\s*[:\-=]?\s*"
+        r"(?:\(\s*(" + _LETTER_CLASS_I + r")\s*\)"
+        r"|(" + _LETTER_CLASS + r")(?![A-Za-z0-9])"
+        r"|(" + _LETTER_CLASS_I + r")(?=[\s\.\!\)\,]*$))"
+    )
+
+
+_STRONG_RE = _marker_pattern(_STRONG_MARKERS)
+_WEAK_RE = _marker_pattern(_WEAK_MARKERS)
+
+
+def _extract_letter(text: str) -> str:
+    """Return an upper-case option letter A-F or "" (never a default letter).
+
+    Handles both the agent's raw final-answer text and the CoT's
+    ``\\boxed{}``-stripped text: "C", "(C)", "C.", "C:", "C - table",
+    "\\boxed{C}", "\\boxed{(C)}", "The answer is C", "**C**", "c", "(c)",
+    "c.", "Answer: \"C\"", "（C）" ...
+
+    Lower-case letters are accepted only in unambiguous positions (bare
+    letter, "(c)", "c." / "c:" at the start of the text, inside \\boxed{}, or
+    as the final token after an explicit answer marker) so that the article
+    "a" in a sentence is never mistaken for option A.
+    """
+    if not text:
+        return ""
+    s = str(text).translate(_PUNCT_NORMALISE).strip()
+    if not s:
+        return ""
+
+    # 1. \boxed{C} / \boxed{(C)} / \boxed{C.} / \boxed{\text{C}} -- take the LAST one
+    boxed = re.findall(
+        r"\\boxed\{\s*(?:\\text\{)?\s*[\(\"']?\s*(" + _LETTER_CLASS_I + r")\s*[\.\)\"']?\s*\}?\s*\}",
+        s,
+    )
+    if boxed:
+        return boxed[-1].upper()
+
+    # Strip markdown emphasis and quotes so "**C**" / "**Answer:** C" /
+    # 'Answer: "C"' parse cleanly
+    s = re.sub(r"[\*_`\"']+", " ", s).strip()
+
+    # 2. Whole text is a bare letter: "C", "(C)", "C.", "C)", "C!", "c"
+    m = re.fullmatch(r"\(?\s*(" + _LETTER_CLASS_I + r")\s*[\)\.\:\!\,]?", s)
+    if m:
+        return m.group(1).upper()
+
+    # 3. Explicit answer markers ("the answer is X", "Answer: X", "correct
+    #    option (x)"), take the LAST occurrence
+    ms = list(_STRONG_RE.finditer(s))
+    if ms:
+        return next(g for g in ms[-1].groups() if g).upper()
+
+    # 4. Letter with delimiter at the very start: "C. table", "(c) table",
+    #    "C: ...", "C - table", "C) because ..."
+    m = re.match(r"\(?\s*(" + _LETTER_CLASS_I + r")\s*[\)\.\:\-](?![A-Za-z0-9])", s)
+    if m:
+        return m.group(1).upper()
+
+    # 5. Weak markers ("option X", "choice (x)"), take the LAST occurrence
+    ms = list(_WEAK_RE.finditer(s))
+    if ms:
+        return next(g for g in ms[-1].groups() if g).upper()
+
+    # 6. Parenthesised upper-case letter anywhere, take the LAST: "... is (C)."
+    ms = re.findall(r"\((" + _LETTER_CLASS + r")\)", s)
+    if ms:
+        return ms[-1].upper()
+
+    # 7. Upper-case letter followed by '.' or ':' anywhere, take the LAST: "... C."
+    ms = re.findall(r"(?<![A-Za-z0-9])(" + _LETTER_CLASS + r")[\.\:](?![A-Za-z0-9])", s)
+    if ms:
+        return ms[-1].upper()
+
+    # 8. Upper-case letter as the final token: "I think it is C"
+    m = re.search(r"(?<![A-Za-z0-9])(" + _LETTER_CLASS + r")[\.\)\!\,]?\s*$", s)
+    if m:
+        return m.group(1).upper()
+
+    # 9. Only one letter character left after stripping everything else
+    clean = re.sub(r"[^A-Za-z]", "", s)
+    if len(clean) == 1 and clean.upper() in _LETTERS:
+        return clean.upper()
+
+    return ""
+
 
 JSONL = "CrossPoint-Bench.jsonl"
 IMAGE_DIR = "image"
@@ -65,7 +187,7 @@ def shown_grid() -> str:
 
     ``pi3``: ``resize_for_input_images`` (the no-tool arm, ``cot_baseline.py``); ``da3``: ``resize_for_input_images_da3``
     (the agent arm whenever ``config.reconstruct_backend == "da3"``, the default). Read from ``SPATIAL_AGENT_SHOWN_GRID``;
-    ``run.py`` / ``cot_baseline.py`` set it from their own pipeline, campaign drivers set it per arm. Default ``pi3``.
+    ``run.py`` / ``cot_baseline.py`` set it from their own pipeline. Default ``pi3``.
     """
     g = os.environ.get(SHOWN_GRID_ENV, "pi3").strip().lower()
     if g not in SHOWN_GRIDS:

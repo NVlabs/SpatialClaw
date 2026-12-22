@@ -57,22 +57,15 @@ BENCHMARK_REGISTRY: Dict[str, BenchmarkSpec] = {
     "videomme": BenchmarkSpec("spatial_agent.evals.videomme", "VideoMMEBench", "Video-MME"),
     "videommev2": BenchmarkSpec("spatial_agent.evals.videommev2", "VideoMMEv2Bench", "Video-MME-v2"),
     # --- Benchmarks beyond the paper ---
-    # Cambrian-1 CV-Bench (2024, single image) — distinct from the 2025 video "cvbench" above.
-    "cvbench2024": BenchmarkSpec("spatial_agent.evals.cvbench2024", "CVBench2024", "CV-Bench-2024"),
     "multihopspatial": BenchmarkSpec("spatial_agent.evals.multihopspatial", "MultihopSpatialBench", "MultihopSpatial"),
-    "spinbench": BenchmarkSpec("spatial_agent.evals.spinbench", "SpinBench", "SpinBench"),
-    "stibench": BenchmarkSpec("spatial_agent.evals.stibench", "STIBench", "STI-Bench"),
     "spatialrgptbench": BenchmarkSpec("spatial_agent.evals.spatialrgptbench", "SpatialRGPTBench", "SpatialRGPT-Bench"),
     # single-image integer-answer benchmarks
     "spatialiq": BenchmarkSpec("spatial_agent.evals.spatialiq", "SpatialIQBench", "Spatial-IQ"),
     "pixmocount": BenchmarkSpec("spatial_agent.evals.pixmocount", "PixMoCountBench", "PixMo-Count"),
     "countqa": BenchmarkSpec("spatial_agent.evals.countqa", "CountQABench", "CountQA"),
-    # single-image 3D spatial-reasoning MCQ
-    "3dsrbench": BenchmarkSpec("spatial_agent.evals.dsrbench3d", "DSRBench3D", "3DSRBench"),
+    # cross-view point correspondence (1-2 images; points + MCQ)
     "crosspointbench": BenchmarkSpec("spatial_agent.evals.crosspointbench", "CrossPointBench", "CrossPoint-Bench"),
-    # pointing suite
-    "refspatialbench": BenchmarkSpec("spatial_agent.evals.refspatialbench", "RefSpatialBench", "RefSpatial-Bench"),
-    "robospatialhome": BenchmarkSpec("spatial_agent.evals.robospatialhome", "RoboSpatialHome", "RoboSpatial-Home"),
+    # pointing (helpers shared with Point-Bench: pointing_common.py)
     "where2place": BenchmarkSpec("spatial_agent.evals.where2place", "Where2Place", "Where2Place"),
     # ReVSI, 32-frame configuration (video; numeric MRA + MCQ)
     "revsi": BenchmarkSpec("spatial_agent.evals.revsi", "ReVSI", "ReVSI"),
