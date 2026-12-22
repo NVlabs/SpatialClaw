@@ -36,6 +36,29 @@ region, and a one-sentence answer-format hint derived from the item's own
 question kind (yes/no, region, number+unit, clock position). The image is
 passed unmodified (no boxes drawn).
 
+Frame of the region boxes: each arm is shown the image after ITS harness resize
+(a centre crop to the arm's aspect grid, then a resize to a <= 768-px long edge:
+the no-tool arm on the Pi3 grid, the agent arm on the DA3 grid; see
+``crosspointbench.shown_frame``). The legend states each box on the 0-1000 grid
+of that SHOWN frame, so the numbers point at the region in the image the model
+sees. The frame depends only on the image size (image_info width, height) and
+the arm's grid, read from ``SPATIAL_AGENT_SHOWN_GRID`` (``pi3`` | ``da3``) when
+the loader is built; ``run.py`` and ``cot_baseline.py`` set it from their own
+pipeline before they build the benchmark. There is no default: an unset or
+unknown value raises (build one loader per arm). The crop is the same for every
+long-edge value; a run with ``image_max_long_edge = None`` shows the uncropped
+image and is not covered.
+    box inside the shown frame   ``Region [k]: [x1, y1, x2, y2]`` (with no crop:
+                                 the numbers of the original image, unchanged)
+    box partly outside           the same line with the part inside the frame
+                                 (clipped to 0-1000): a box that ends at the
+                                 image border, as the benchmark's own boxes of
+                                 objects cut by the original border do (804 of
+                                 its 2,546); no words are added
+    box wholly outside           ``Region [k]: outside the image, beyond its
+                                 <left|right|top|bottom> edge (not visible)``
+Everything else in the question is unchanged, and scoring never reads a box.
+
 Metric -- DETERMINISTIC PROXY of the official GPT-4-turbo judge
 (scripts/srgpt/eval/evaluate_spatial_with_gpt4.py). This is NOT the official
 scorer; results are flagged ``scoring = "deterministic_proxy (non-official)"``.
@@ -73,6 +96,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from spatial_agent.evals.base import BaseBenchmark, BaseBenchmarkSample
+from spatial_agent.evals.crosspointbench import SHOWN_GRID_ENV, SHOWN_GRIDS, shown_frame
 from spatial_agent.evals.scoring import (
     get_prediction,
     mean_or_zero,
@@ -119,6 +143,8 @@ ANSWER_FORMAT_HINT = {
 REGION_LEGEND_INTRO = (
     "Region boxes are given as normalized 0-1000 [x1, y1, x2, y2] image coordinates."
 )
+# Takes the place of the box only when no part of the region lies inside the frame the arm is shown.
+REGION_OUTSIDE_TEXT = "outside the image, beyond its {side} edge (not visible)"
 
 # Official tolerance (evaluate_spatial_with_gpt4.py lines 279-281).
 NUMERIC_LOWER, NUMERIC_UPPER = 0.75, 1.25
@@ -214,6 +240,24 @@ def _maybe_literal(value: Any) -> Any:
     if isinstance(value, str):
         return ast.literal_eval(value)
     return value
+
+
+def shown_grid_from_env() -> str:
+    """The grid of the arm this loader is built for (``pi3`` | ``da3``), from ``SPATIAL_AGENT_SHOWN_GRID``.
+
+    ``run.py`` / ``cot_baseline.py`` set the variable from their own pipeline before they build the benchmark.
+    No default: the question text depends on the arm's frame, so an unset or unknown value raises.
+    """
+    raw = os.environ.get(SHOWN_GRID_ENV)
+    if raw is None:
+        raise ValueError(
+            f"SpatialRGPT-Bench: {SHOWN_GRID_ENV} is not set. The region boxes are stated in the frame one arm is "
+            f"shown, so it must be one of {SHOWN_GRIDS} (pi3: no-tool arm, da3: agent arm). Build one loader per arm."
+        )
+    grid = raw.strip().lower()
+    if grid not in SHOWN_GRIDS:
+        raise ValueError(f"SpatialRGPT-Bench: {SHOWN_GRID_ENV}={raw!r} not in {SHOWN_GRIDS}")
+    return grid
 
 def _unit_factor(unit_text: str) -> Tuple[float, str]:
     for pat, factor, label in _UNIT_LOOKUP:
@@ -550,7 +594,13 @@ class SpatialRGPTBenchSample(BaseBenchmarkSample):
     expected_kind: str = ""      # numeric | direction | predicate | choice
     text_q: str = ""             # verbatim question (what the official judge sees)
     bboxes: List[List[int]] = field(default_factory=list)       # pixel [x1,y1,x2,y2] per region
-    bboxes_norm: List[List[int]] = field(default_factory=list)  # normalized 0-1000 per region
+    bboxes_norm: List[List[int]] = field(default_factory=list)  # normalized 0-1000 per region (ORIGINAL image; not shown)
+    # what the legend states: 0-1000 box per region on the SHOWN frame, clipped to it; None = wholly outside it
+    bboxes_shown: List[Optional[List[int]]] = field(default_factory=list)
+    # per region: "" inside | "partly" outside (box clipped, no words) | "left" / "right" / "top" / "bottom": wholly
+    # outside, beyond that edge (the only case in which the legend line holds words instead of a box)
+    regions_outside: List[str] = field(default_factory=list)
+    shown_crop: List[int] = field(default_factory=list)  # [x0, y0, crop_w, crop_h]: the shown part, original pixels
     image_width: int = 0
     image_height: int = 0
     source_dataset: str = ""     # image_info.dataset (hypersim, SUNRGBD, ...)
@@ -568,6 +618,7 @@ class SpatialRGPTBench(BaseBenchmark):
 
     def __init__(self, data_path: str, question_type: Optional[List[str]] = None):
         self._image_dir = os.path.join(data_path, IMAGE_DIR)
+        self.shown_grid = shown_grid_from_env()   # captured at construction (one loader per arm); raises when unset
         super().__init__(data_path, question_type)
 
     # ── loading ─────────────────────────────────────────────────────────────
@@ -595,10 +646,43 @@ class SpatialRGPTBench(BaseBenchmark):
         ]
 
     @staticmethod
-    def _build_question(text_q: str, bboxes_norm: List[List[int]], kind: str) -> str:
+    def _shown_box(box: List[int], crop: Tuple[int, int, int, int]) -> Tuple[Optional[List[int]], str]:
+        """Pixel box of the ORIGINAL image -> (0-1000 box on the SHOWN frame, clipped to it; where the region lies).
+
+        ``crop`` = (x0, y0, crop_w, crop_h), the part of the original image the arm is shown. Second value: ""
+        (the box lies inside the frame), "partly" (it extends beyond it; the box returned is the part inside) or
+        "left" | "right" | "top" | "bottom" (no part of it is inside; no box is returned). Same rounding as
+        ``_normalize_box``; with no crop the numbers are those of ``_normalize_box``.
+        """
+        x1, y1, x2, y2 = box
+        x0, y0, cw, ch = crop
+        if x2 <= x0:
+            return None, "left"
+        if x1 >= x0 + cw:
+            return None, "right"
+        if y2 <= y0:
+            return None, "top"
+        if y1 >= y0 + ch:
+            return None, "bottom"
+        shown = [
+            int(round((x1 - x0) / cw * 1000)),
+            int(round((y1 - y0) / ch * 1000)),
+            int(round((x2 - x0) / cw * 1000)),
+            int(round((y2 - y0) / ch * 1000)),
+        ]
+        inside = x1 >= x0 and y1 >= y0 and x2 <= x0 + cw and y2 <= y0 + ch
+        return [min(max(v, 0), 1000) for v in shown], ("" if inside else "partly")
+
+    @staticmethod
+    def _build_question(
+        text_q: str, boxes: List[Optional[List[int]]], kind: str, outside: Optional[List[str]] = None
+    ) -> str:
         lines = [text_q.strip(), REGION_LEGEND_INTRO]
-        for k, box in enumerate(bboxes_norm):
-            lines.append(f"Region [{k}]: [{box[0]}, {box[1]}, {box[2]}, {box[3]}]")
+        for k, box in enumerate(boxes):
+            if box is None:  # no part of the region is in the shown frame: say so, and beyond which edge it lies
+                lines.append(f"Region [{k}]: " + REGION_OUTSIDE_TEXT.format(side=outside[k]))
+            else:
+                lines.append(f"Region [{k}]: [{box[0]}, {box[1]}, {box[2]}, {box[3]}]")
         lines.append(ANSWER_FORMAT_HINT[kind])
         return "\n".join(lines)
 
@@ -627,6 +711,11 @@ class SpatialRGPTBench(BaseBenchmark):
             width, height = int(image_info["width"]), int(image_info["height"])
             bboxes = [[int(v) for v in box] for box in bboxes]
             bboxes_norm = [self._normalize_box(box, width, height) for box in bboxes]
+            # the part of the image THIS arm is shown (centre crop of its grid); the legend is stated in that frame
+            crop = tuple(shown_frame(width, height, grid=self.shown_grid)[:4])
+            shown = [self._shown_box(box, crop) for box in bboxes]
+            bboxes_shown = [b for b, _ in shown]
+            regions_outside = [o for _, o in shown]
             text_q = str(item["text_q"]).strip()
 
             rel_path = item.get("file_path") or f"{IMAGE_DIR}/{item['id']}.png"
@@ -634,7 +723,7 @@ class SpatialRGPTBench(BaseBenchmark):
 
             sample = SpatialRGPTBenchSample(
                 sample_id=str(item["id"]),
-                question=self._build_question(text_q, bboxes_norm, kind),
+                question=self._build_question(text_q, bboxes_shown, kind, regions_outside),
                 question_type=category,
                 images=[image_path],
                 answer=str(conversations[1]["value"]).strip(),
@@ -645,6 +734,9 @@ class SpatialRGPTBench(BaseBenchmark):
                 text_q=text_q,
                 bboxes=bboxes,
                 bboxes_norm=bboxes_norm,
+                bboxes_shown=bboxes_shown,
+                regions_outside=regions_outside,
+                shown_crop=list(crop),
                 image_width=width,
                 image_height=height,
                 source_dataset=str(image_info.get("dataset", "")),
@@ -655,7 +747,10 @@ class SpatialRGPTBench(BaseBenchmark):
                 continue
             self.data.append(sample)
 
-        print(f"[SpatialRGPTBench] Loaded {len(self.data)} samples")
+        print(
+            f"[SpatialRGPTBench] Loaded {len(self.data)} samples "
+            f"(region boxes: 0-1000 grid of the shown frame, shown grid: {self.shown_grid})"
+        )
 
     # ── answer extraction ───────────────────────────────────────────────────
 
