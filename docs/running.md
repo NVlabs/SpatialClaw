@@ -12,7 +12,7 @@ All commands run from the project root (`SpatialClaw/`) with `conda activate spa
 
 > Skip this section if you're running on a single machine without SLURM.
 
-The shipped configs carry a placeholder account (`YOUR_SLURM_ACCOUNT`) and one specific cluster's partitions. Before submitting jobs, **edit these three files** to match your cluster:
+The shipped configs carry placeholders for the SLURM account and partition (`YOUR_SLURM_ACCOUNT`, `YOUR_SLURM_PARTITION`). Before submitting jobs, **edit these three files** to match your cluster:
 
 | File | Fields to update |
 |------|------------------|
@@ -20,7 +20,9 @@ The shipped configs carry a placeholder account (`YOUR_SLURM_ACCOUNT`) and one s
 | `spatial_agent/launch_managers/agent_manager/config.json` | `accounts`, `default_slurm.partition`, `cot_slurm.partition` (agents themselves are CPU-only) |
 | `spatial_agent/launch_managers/gpu_server_manager/config.json` | `accounts`, `default_slurm.partition` |
 
-The helper scripts under `spatial_agent/scripts/` carry their own SLURM settings and the same placeholder: before using one, set `ACCOUNT=` and `PARTITION=` near the top of its `launch*.sh` (the script passes them to the `manager.py` beside it as `--account` and `--partition`).
+vLLM (`models.json`) and the GPU tool server (`gpu_server_manager/config.json`) need a partition with GPUs; the agent and the CoT baseline (`agent_manager/config.json`) request no GPU and can run on a CPU partition.
+
+The helper scripts under `spatial_agent/scripts/` carry their own SLURM settings and the same placeholders: before using one, set `ACCOUNT=` and `PARTITION=` near the top of its `launch*.sh` (the script passes them to the `manager.py` beside it as `--account` and `--partition`). Give a partition with GPUs where the script sets `GPUS=`, and check its `TIME_LIMIT=` against the partition's limit.
 
 Check what your cluster offers:
 

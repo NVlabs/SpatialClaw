@@ -16,7 +16,7 @@ TP_SIZE=8
 #=============================================================================
 JOB_NAME="vllm-qwen35-9b"
 ACCOUNT="YOUR_SLURM_ACCOUNT"
-PARTITION="grizzly,polar,polar3,polar4"
+PARTITION="YOUR_SLURM_PARTITION"
 GPUS=8
 TIME_LIMIT="4:00:00"
 RESTART_BEFORE_MIN=20  # Minutes before timeout to start next server (for overlap)

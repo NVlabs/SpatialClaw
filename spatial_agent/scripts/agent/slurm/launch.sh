@@ -20,8 +20,8 @@ DATASET_CONFIG="spatial_agent/config/dataset/${BENCHMARK}.json"
 #=============================================================================
 JOB_NAME="spatial-agent"
 ACCOUNT="YOUR_SLURM_ACCOUNT"
-# PARTITION="grizzly,polar,polar3,polar4"
-PARTITION="interactive"
+# The job takes its whole node ("#SBATCH --exclusive") unless the partition name contains "interactive".
+PARTITION="YOUR_SLURM_PARTITION"
 GPUS=8
 TIME_LIMIT="4:00:00"
 

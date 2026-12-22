@@ -31,7 +31,7 @@ class SlurmVizManager:
         port: int = 8501,
         job_name: str = "viz-server",
         account: str = "YOUR_SLURM_ACCOUNT",
-        partition: str = "cpu_long",
+        partition: str = "YOUR_SLURM_PARTITION",
         time_limit: str = "23:59:00",
         output_dir: str = None,
     ):
@@ -434,7 +434,7 @@ def main():
     parser.add_argument("--port", type=int, default=8501)
     parser.add_argument("--job-name", type=str, default="viz-server")
     parser.add_argument("--account", type=str, default="YOUR_SLURM_ACCOUNT")
-    parser.add_argument("--partition", type=str, default="cpu_long")
+    parser.add_argument("--partition", type=str, default="YOUR_SLURM_PARTITION")
     parser.add_argument("--time", type=str, default="23:59:00")
     parser.add_argument("--output-dir", type=str, default=None)
 

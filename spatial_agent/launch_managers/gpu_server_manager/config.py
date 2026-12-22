@@ -11,7 +11,7 @@ class SlurmDefaults:
     gpus: int = 1
     time_limit: str = "4:00:00"
     restart_before_minutes: int = 20
-    partition: str = "grizzly,polar,polar3,polar4"
+    partition: str = "YOUR_SLURM_PARTITION"
 
 
 @dataclass

@@ -29,7 +29,7 @@ class SlurmCoTManager:
         benchmark: str,
         job_name: str = "cot-baseline",
         account: str = "YOUR_SLURM_ACCOUNT",
-        partition: str = "cpu_interactive,cpu_short,cpu",
+        partition: str = "YOUR_SLURM_PARTITION",
         gpus: int = 0,
         time_limit: str = "4:00:00",
         concurrency: int = 32,
@@ -406,7 +406,7 @@ def main():
     parser.add_argument("--benchmark", type=str, required=True)
     parser.add_argument("--job-name", type=str, default="cot-baseline")
     parser.add_argument("--account", type=str, default="YOUR_SLURM_ACCOUNT")
-    parser.add_argument("--partition", type=str, default="cpu_interactive,cpu_short,cpu")
+    parser.add_argument("--partition", type=str, default="YOUR_SLURM_PARTITION")
     parser.add_argument("--gpus", type=int, default=0)
     parser.add_argument("--time", type=str, default="4:00:00")
     parser.add_argument("--concurrency", type=int, default=32)

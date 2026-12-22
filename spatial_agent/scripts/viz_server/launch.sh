@@ -12,7 +12,7 @@ PORT="${1:-8501}"  # Optional: server port (default: 8501)
 #=============================================================================
 JOB_NAME="viz-server"
 ACCOUNT="YOUR_SLURM_ACCOUNT"
-PARTITION="cpu_long"
+PARTITION="YOUR_SLURM_PARTITION"
 TIME_LIMIT="23:59:00"
 
 #=============================================================================

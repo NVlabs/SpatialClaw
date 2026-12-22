@@ -25,7 +25,7 @@ MODEL_CONFIG="spatial_agent/config/model/${MODEL_NAME}.json"
 #=============================================================================
 JOB_NAME="cot-baseline"
 ACCOUNT="YOUR_SLURM_ACCOUNT"
-PARTITION="cpu_short,cpu"
+PARTITION="YOUR_SLURM_PARTITION"
 TIME_LIMIT="4:00:00"
 
 #=============================================================================

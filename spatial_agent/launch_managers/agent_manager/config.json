@@ -3,14 +3,14 @@
     "default_slurm": {
         "gpus": 0,
         "time_limit": "4:00:00",
-        "partition": "cpu_short,cpu"
+        "partition": "YOUR_SLURM_PARTITION"
     },
     "default_concurrency": 8,
     "default_subsample": 500,
     "cot_slurm": {
         "gpus": 0,
         "time_limit": "4:00:00",
-        "partition": "cpu_short"
+        "partition": "YOUR_SLURM_PARTITION"
     },
     "cot_default_concurrency": 32,
     "cot_default_max_frames": 32,

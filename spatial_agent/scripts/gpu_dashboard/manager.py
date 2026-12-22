@@ -40,7 +40,7 @@ class SlurmGpuDashboardManager:
         port: int = 8502,
         job_name: str = "gpu-dashboard",
         account: str = "YOUR_SLURM_ACCOUNT",
-        partition: str = "cpu_long",
+        partition: str = "YOUR_SLURM_PARTITION",
         time_limit: str = "23:59:00",
         output_dir: str = None,
         db_path: str = None,
@@ -364,7 +364,7 @@ def main() -> None:
     p.add_argument("--port", type=int, default=8502)
     p.add_argument("--job-name", type=str, default="gpu-dashboard")
     p.add_argument("--account", type=str, default="YOUR_SLURM_ACCOUNT")
-    p.add_argument("--partition", type=str, default="cpu_long")
+    p.add_argument("--partition", type=str, default="YOUR_SLURM_PARTITION")
     p.add_argument("--time", type=str, default="23:59:00")
     p.add_argument("--output-dir", type=str, default=None)
     p.add_argument("--db", type=str, default=None)

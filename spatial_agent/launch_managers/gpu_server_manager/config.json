@@ -6,7 +6,7 @@
     "gpus": 1,
     "time_limit": "4:00:00",
     "restart_before_minutes": 20,
-    "partition": "batch_block1,batch_large,batch_long"
+    "partition": "YOUR_SLURM_PARTITION"
   },
   "reconstruct_backend": "da3"
 }

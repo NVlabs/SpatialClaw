@@ -10,14 +10,14 @@ from typing import List
 class SlurmDefaults:
     gpus: int = 0  # CPU-only (GPU tools are on external GPU server)
     time_limit: str = "4:00:00"
-    partition: str = "cpu_short,cpu"
+    partition: str = "YOUR_SLURM_PARTITION"
 
 
 @dataclass
 class CoTSlurmDefaults:
     gpus: int = 0
     time_limit: str = "4:00:00"
-    partition: str = "cpu_short"
+    partition: str = "YOUR_SLURM_PARTITION"
 
 
 @dataclass

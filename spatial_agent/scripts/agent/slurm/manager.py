@@ -29,7 +29,7 @@ class SlurmAgentManager:
         benchmark: str,
         job_name: str = "spatial-agent",
         account: str = "YOUR_SLURM_ACCOUNT",
-        partition: str = "batch_singlenode,batch_block1,batch_block3,batch_block4",
+        partition: str = "YOUR_SLURM_PARTITION",
         gpus: int = 8,
         time_limit: str = "4:00:00",
         concurrency: int = 24,
@@ -511,7 +511,7 @@ def main():
     parser.add_argument(
         "--partition",
         type=str,
-        default="batch_singlenode,batch_block1,batch_block3,batch_block4",
+        default="YOUR_SLURM_PARTITION",
         help="SLURM partition(s)"
     )
     parser.add_argument(
