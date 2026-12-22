@@ -131,7 +131,6 @@ def _normalize_text(text: str) -> str:
 # For these, use normalized exact-match instead of extract_answer.
 _EXACT_MATCH_BENCHMARKS = {"dsr-bench"}
 
-# Benchmarks using tolerance-based numeric evaluation (not MC or exact-match).
 # SpatialTree metrics that can be scored without external tools (LLM judge, etc.)
 _SPATIALTREE_SCOREABLE_METRICS = {"multichoiceeval", "meanrelativeacc", "judge"}
 
@@ -213,8 +212,8 @@ def _spatialtree_is_scoreable(ground_truth: str) -> bool:
 def _is_correct(content: str, ground_truth: str, benchmark: str = "") -> bool:
     """Check if prediction matches ground truth.
 
-    Uses extract_answer for MC benchmarks, normalized string match for
-    sequence/text benchmarks, tolerance-based for STRIDE-QA.
+    Uses extract_answer for MC benchmarks and normalized string match for
+    sequence/text benchmarks.
     """
     if not content or not content.strip():
         return False
@@ -232,7 +231,7 @@ def _extract_display(content: str, ground_truth: str, benchmark: str = "") -> tu
 
     Returns (extracted_pred, extracted_gt).
     """
-    if benchmark in _EXACT_MATCH_BENCHMARKS or benchmark in _TOLERANCE_BENCHMARKS or benchmark == "spatialtree":
+    if benchmark in _EXACT_MATCH_BENCHMARKS or benchmark == "spatialtree":
         # Show raw text for non-MC benchmarks
         pred = content.strip() if content else ""
         gt = ground_truth.strip() if ground_truth else ""
