@@ -125,6 +125,8 @@ python -m spatial_agent.launch_managers.agent_manager
 
 Each run is checkpointed and auto-resumes when a 4-hour SLURM job rolls over.
 
+> The agent manager finds the size of a run by loading the benchmark under the dataset config's file name. That fails for a pinned config (`_c<N>` / `_s<N>`) and for SpatialRGPT-Bench, Point-Bench and BEAR; the manager then has only the `Subsample` value to go by, and can end such a run early or resubmit a finished one. Start these with the direct commands below, with the settings listed in the notes of [Configuration](configuration.md#benchmarks-beyond-the-paper).
+
 > The GPU tool server is only required when the dataset config's `tools_to_use` is non-empty (i.e. uses `Reconstruct` / `SAM3`). For pure CoT runs, skip Terminal 2.
 
 ### Direct CLI (no SLURM)
@@ -132,14 +134,14 @@ Each run is checkpointed and auto-resumes when a 4-hour SLURM job rolls over.
 Single-machine flow against either a self-hosted vLLM or a hosted endpoint:
 
 ```bash
-# 1) (Optional) Start a local GPU tool server — only if your dataset config uses tools.
+# 1) Start a local GPU tool server (the shipped dataset configs use the tools by default; not needed for the CoT baseline).
 python -m spatial_agent.entrypoints.launch_gpu_server \
     --num_gpus 1 --reconstruct_backend da3
 
-# 2) Run an experiment.
+# 2) Run an experiment (the shipped model configs expect a running vLLM server; see below).
 python -m spatial_agent.entrypoints.run \
     --dataset spatial_agent/config/dataset/erqa.json \
-    --model   spatial_agent/config/model/gemini-3-pro.json \
+    --model   spatial_agent/config/model/qwen3.6-27b.json \
     --concurrency 4
 ```
 
@@ -155,6 +157,8 @@ For a vLLM-served model, launch vLLM separately and ensure your model config has
 
 ### Reproducing paper tables
 
+These instructions are for the paper release on the `main` branch. The harness of this branch differs from it; use `main` to reproduce the paper's tables.
+
 * **Table 1 (main results)** — run each benchmark in `spatial_agent/config/dataset/` with the corresponding vLLM-served model in `spatial_agent/config/model/`. The same hyperparameters / system prompt / tool set are used everywhere; no per-benchmark overrides are required.
 * **Table 2 (action-interface comparison)** — pass `--executor_type {code,react,single_pass}` (default `code` is SpatialClaw; `react` is the structured tool-call interface; `single_pass` is the one-shot code baseline).
 
@@ -164,7 +168,7 @@ For a vLLM-served model, launch vLLM separately and ensure your model config has
 python -m spatial_agent.launch_managers.agent_manager      # pick [3] Start CoT Experiment(s)
 ```
 
-Or directly:
+Or directly (the manager offers the `cot` and `direct` prompts only; a baseline that needs `--system_prompt cot_fmt`, see [Configuration](configuration.md#benchmarks-beyond-the-paper), is started with this command):
 ```bash
 python -m spatial_agent.entrypoints.cot_baseline \
     --dataset spatial_agent/config/dataset/erqa.json \

@@ -102,10 +102,10 @@ bash spatial_agent/scripts/setup.sh
 # 2. Add API keys — or use self-hosted vLLM with no key
 cp .env.example .env        # then edit
 
-# 3. Run an experiment (single machine, no SLURM)
+# 3. Run an experiment (single machine, no SLURM; needs a running vLLM server and GPU tool server, see docs/running.md)
 python -m spatial_agent.entrypoints.run \
     --dataset spatial_agent/config/dataset/erqa.json \
-    --model   spatial_agent/config/model/gemini-3-pro.json \
+    --model   spatial_agent/config/model/qwen3.6-27b.json \
     --concurrency 4
 ```
 
