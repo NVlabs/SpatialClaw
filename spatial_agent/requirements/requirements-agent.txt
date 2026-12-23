@@ -29,6 +29,7 @@ Pillow>=10.0
 matplotlib>=3.7
 scipy>=1.10
 pandas>=2.0
+pyarrow                     # parquet / arrow files read by the dataset loaders
 
 # --- Serialization ---
 cloudpickle>=3.0

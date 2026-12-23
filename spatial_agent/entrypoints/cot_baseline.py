@@ -235,7 +235,7 @@ def parse_args():
     parser.add_argument("--llm_model", type=str, default=None)
     parser.add_argument("--llm_base_url", type=str, default=None)
     parser.add_argument("--max_frames", type=int, default=32,
-                        help="Max frames to send to the VLM per sample")
+                        help="Max frames to send to the VLM per sample (at least 1)")
     parser.add_argument("--sample_ids", nargs="+", default=None)
     parser.add_argument("--shuffle", action="store_true",
                         help="Shuffle samples before applying --limit (for random sampling)")
@@ -246,7 +246,10 @@ def parse_args():
                         choices=["cot", "direct", "cot_fmt"],
                         help="System prompt style: 'cot' (chain-of-thought, letter answer), 'direct' (single letter answer), "
                              "'cot_fmt' (chain-of-thought, format-agnostic final answer)")
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.max_frames < 1:
+        parser.error("--max_frames must be at least 1")
+    return args
 
 
 async def main():

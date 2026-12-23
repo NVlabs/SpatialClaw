@@ -43,7 +43,7 @@ The kernel exposes six entry points to the agent:
 | `Metadata`          | FPS, duration, frame indices — used for temporal reasoning on video samples.         |
 | `tools.*`           | Perception primitives: `Reconstruct` (DA3 / Pi3), `SAM3`, geometry helpers, drawing. |
 | `show(...)`         | Register an image to be embedded into the agent's next observation.                  |
-| `vlm.locate(...)` / `vlm.ask_with_thinking(...)` | Isolated VLM session for grounding / commonsense queries.    |
+| `vlm.locate(...)` / `vlm.point(...)` / `vlm.ask_with_thinking(...)` | Isolated VLM session for grounding / pointing / commonsense queries. |
 | `ReturnAnswer(...)` | Submit a candidate answer; terminates the loop when the format is valid.             |
 
 ### Runtime architecture

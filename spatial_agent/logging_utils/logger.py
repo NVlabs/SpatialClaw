@@ -17,6 +17,7 @@ class SessionLogger:
             trace.jsonl              # step-by-step events
             vlm_queries/locate/      # images from vlm.locate()
             vlm_queries/thinking/    # images from vlm.ask_with_thinking()
+            vlm_queries/point/       # images from vlm.point()
             session_report.html      # interactive HTML report
     """
 

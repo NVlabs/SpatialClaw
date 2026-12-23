@@ -2,7 +2,12 @@
 
 Usage::
 
-    python -m spatial_agent.entrypoints.debug_llm --config spatial_agent/config/debug.json
+    python -m spatial_agent.entrypoints.debug_llm --config spatial_agent/config/model/qwen3.6-27b.json
+
+With a model config whose ``llm_base_url`` is ``vllm`` (the shipped ones), the client looks the server up in
+``spatial_agent/logs/serve.json``, where the vLLM launcher registers it, and waits until one is there. For any
+other OpenAI-compatible server add ``--llm_base_url http://<host>:<port>/v1`` (and ``--llm_model <name>`` for its
+model name).
 """
 
 import argparse
@@ -11,7 +16,8 @@ import asyncio
 
 async def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", type=str, default=None)
+    parser.add_argument("--config", type=str, default=None,
+                        help="Path to model config JSON (config/model/<model>.json)")
     parser.add_argument("--llm_model", type=str, default=None)
     parser.add_argument("--llm_base_url", type=str, default=None)
     args = parser.parse_args()
@@ -19,7 +25,7 @@ async def main():
     from spatial_agent.config import SpatialAgentConfig
     config = SpatialAgentConfig()
     if args.config:
-        config.update_from_json(args.config)
+        config.update_from_model_json(args.config)
     if args.llm_model:
         config.llm_model = args.llm_model
     if args.llm_base_url:
@@ -40,8 +46,18 @@ async def main():
     # 2. Test text generation
     print("\n[2] Testing text generation...")
     messages = [
-        {"role": "system", "content": "You must respond with valid JSON containing keys: purpose, reasoning, next_goal, code."},
-        {"role": "user", "content": 'Write a simple test. Respond with JSON like: {"purpose": "test", "reasoning": "testing", "next_goal": "done", "code": "print(42)"}'},
+        {"role": "system", "content": (
+            "Every response MUST use this exact markdown format:\n\n"
+            "**Purpose**: What this code step accomplishes\n\n"
+            "**Reasoning**: Your chain-of-thought reasoning\n\n"
+            "**Next Goal**: What you plan to do next\n\n"
+            "**Code**:\n"
+            "```python\n"
+            "# Python code to execute\n"
+            "```\n\n"
+            "All four sections are required. Code must be inside a fenced ```python block."
+        )},
+        {"role": "user", "content": "Write a simple test: one line of Python that prints 42."},
     ]
     try:
         raw_text, reasoning = await client.generate(messages)
@@ -67,12 +83,12 @@ async def main():
     print("\n[4] Testing vision query...")
     from PIL import Image
     test_img = Image.new("RGB", (100, 100), color="blue")
-    from spatial_agent.llm.vision_prompt import VISION_SYSTEM_PROMPT
+    from spatial_agent.llm.vision_prompt import THINKING_SYSTEM_PROMPT
     try:
         answer = await client.generate_vision_query(
             images=[test_img],
             question="What color is this image?",
-            system_prompt=VISION_SYSTEM_PROMPT,
+            system_prompt=THINKING_SYSTEM_PROMPT,
         )
         print(f"    VLM answer: {answer}")
     except Exception as exc:

@@ -37,7 +37,7 @@ work_dir/<run>/
     ├── session_report.html             #   interactive HTML trace
     ├── trace.jsonl                     #   raw event log (init, code cells, tool calls, …)
     ├── show_images/                    #   every image registered via show(...)
-    └── vlm_queries/                    #   isolated vlm.locate / vlm.ask_with_thinking transcripts
+    └── vlm_queries/                    #   input images of the isolated vlm.locate / vlm.point / vlm.ask_with_thinking queries
 ```
 
 `session_report.html` is the most useful artifact for debugging — it shows every code cell, its stdout, every variable created, every `show()` image, and the final answer.
